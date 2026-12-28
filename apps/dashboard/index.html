@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aethery · Private workspace</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/dashboard.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>◈ Aethery</strong><button id="lock" hidden>Lock</button>
+      </header>
+      <h1>Your browsing context</h1>
+      <form id="login">
+        <label
+          >Admin token
+          <input type="password" id="key" required autocomplete="off" /></label
+        ><button>Unlock</button>
+      </form>
+      <p role="status" id="message"></p>
+      <div id="workspace" hidden>
+        <section>
+          <div id="metrics"></div>
+          <p id="last"></p>
+          <button id="refresh">Refresh</button>
+        </section>
+        <section>
+          <h2>Access and retention</h2>
+          <form id="settings">
+            <label
+              >Keep visits for
+              <input id="days" type="number" min="1" max="3650" required />
+              days</label
+            >
+            <label
+              ><input type="checkbox" id="device" /> Chrome sync and
+              deletion</label
+            ><label><input type="checkbox" id="ai" /> AI read access</label>
+            <button>Save</button>
+          </form>
+        </section>
+        <section>
+          <h2>Find visits</h2>
+          <form id="search">
+            <input
+              id="query"
+              aria-label="Search"
+              placeholder="Title or URL"
+              maxlength="160"
+            /><button>Search</button>
+          </form>
+          <div id="results"></div>
+          <button id="more" hidden>Next page</button>
+        </section>
+        <section>
+          <h2>AI access log</h2>
+          <p>Latest 50 tool calls · local time</p>
+          <div id="audit"></div>
+        </section>
+        <section>
+          <h2>Clear history</h2>
+          <p>
+            Clears synced visits and blocks older records from being imported
+            again. Chrome history stays on the device.
+          </p>
+          <button class="danger" id="clear">Delete all visits</button>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

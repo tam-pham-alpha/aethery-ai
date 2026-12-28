@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: aethery
+      POSTGRES_DB: aethery
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run setup}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "aethery"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${AETHERY_PORT:-3000}:3000"
+    environment:
+      HOST: 0.0.0.0
+      DATABASE_URL: postgres://aethery:${POSTGRES_PASSWORD}@db:5432/aethery
+      DEVICE_TOKEN: ${DEVICE_TOKEN:?Run npm run setup}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Run npm run setup}
+      AI_TOKEN: ${AI_TOKEN:?Run npm run setup}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1))",
+        ]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+volumes:
+  data: {}

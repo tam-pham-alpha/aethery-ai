@@ -6,7 +6,8 @@
     "check": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "start": "tsx apps/backend/server.ts",
-    "build": "npm run check && wxt build apps/extension"
+    "build": "npm run check && wxt build apps/extension",
+    "setup": "node infrastructure/setup.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
