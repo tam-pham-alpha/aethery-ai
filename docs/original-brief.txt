@@ -1,0 +1,531 @@
+Aethery — Personal Context Engine
+
+Tagline: Your memory. Your context. Any AI.
+
+1. Project Vision
+
+Aethery is a personal context engine that allows AI assistants and autonomous agents to access user-owned digital context through the Model Context Protocol (MCP).
+
+The motivation is that a significant portion of our digital activities takes place outside AI conversations. We browse websites, read articles, research technologies, explore investment opportunities, and bookmark interesting resources. However, most of this context is not directly accessible to our AI assistants.
+
+Aethery aims to bridge that gap.
+
+Instead of relying entirely on the memory capabilities of individual AI providers, users should be able to maintain their own independent context layer and selectively expose it to different AI systems.
+
+The long-term principle is:
+
+AI providers may change, but personal context should remain portable and under the user’s control.
+
+2. MVP Objective
+
+The first version should focus on collecting Chrome browsing history and making it accessible to ChatGPT through an MCP server.
+
+The expected workflow is:
+
+1. The user installs the Aethery Chrome Extension.
+2. The user explicitly authorizes access to browsing history and configures privacy preferences.
+3. The extension imports existing browsing history within a configurable time range.
+4. New browsing activities are incrementally synchronized with the Aethery backend.
+5. The backend stores and indexes the data.
+6. ChatGPT connects to the Aethery MCP server.
+7. ChatGPT retrieves relevant browsing history on demand through read-only MCP tools.
+
+Example questions:
+
+* What articles about AI agents did I read last week?
+* Find the article about market making that I visited last month.
+* What cryptocurrency projects have I been researching recently?
+* Summarize my recent research on trading system architecture.
+* Based on my recent reading activity, suggest topics for my next blog post.
+* What websites did I visit yesterday?
+
+ChatGPT should retrieve only the relevant records when required, rather than loading the entire browsing history into every conversation.
+
+3. System Architecture
+
+Chrome Extension
+        |
+        | Authenticated HTTPS
+        v
+Aethery API
+        |
+        v
+Personal Context Store
+        |
+        v
+Aethery MCP Server
+        |
+        | MCP / Streamable HTTP
+        v
+ChatGPT / Other AI Agents
+
+The system should consist of four logical components:
+
+Aethery Extension
+
+Responsible for collecting, filtering, and synchronizing browser data.
+
+Aethery Core
+
+Responsible for data ingestion, normalization, storage, indexing, and retrieval.
+
+Aethery MCP
+
+Responsible for exposing personal context to authorized AI clients through standardized MCP tools.
+
+Aethery Dashboard
+
+Responsible for managing data sources, privacy settings, connected applications, and access logs.
+
+These components should remain logically independent, but the API, Core, and MCP Server can initially run within the same backend process to reduce operational complexity.
+
+4. Chrome Extension
+
+The extension should use Chrome Manifest V3 and the official Chrome Extensions APIs.
+
+Recommended technologies:
+
+* TypeScript
+* React
+* WXT
+* Chrome History API
+* Chrome Storage API
+* Chrome Alarms API
+
+4.1 Historical Import
+
+On initial setup, the user should be able to import existing browsing history.
+
+Provide configurable import ranges:
+
+* Last 7 days
+* Last 30 days
+* Last 90 days
+* All available history
+
+The default should be 30 days.
+
+Use chrome.history.search() to discover historical URLs and chrome.history.getVisits() to retrieve individual visit records where necessary.
+
+Historical import should use bounded batches, support retry and resume, and avoid loading an unnecessarily large dataset into memory.
+
+4.2 Incremental Synchronization
+
+After initial import, the extension should monitor new browsing activities using:
+
+chrome.history.onVisited.addListener(...)
+
+New records should be added to a persistent local synchronization queue.
+
+The synchronization mechanism should support:
+
+* Batch ingestion
+* Automatic retries
+* Exponential backoff
+* Offline operation
+* Idempotent requests
+* Persistent synchronization checkpoints
+* Recovery after browser restarts
+
+The system must account for the Manifest V3 service worker lifecycle. Synchronization should not depend on a permanently running background process.
+
+Page titles may not be available immediately when a visit event is emitted. The extension should support best-effort metadata updates.
+
+4.3 History Deletion
+
+Listen to Chrome history removal events:
+
+chrome.history.onVisitRemoved.addListener(...)
+
+Where possible, synchronize history deletion with the Aethery backend.
+
+The user should also be able to delete synchronized records directly from Aethery.
+
+4.4 Extension UI
+
+The popup should be minimal and provide:
+
+* Connection status
+* Synchronization status
+* Number of synchronized records
+* Last successful synchronization
+* Manual synchronization
+* Pause and resume synchronization
+* Privacy settings
+* Excluded domains
+* Backend connection settings
+
+An options page can provide more detailed configuration.
+
+The visual design should be minimal, modern, and suitable for a personal intelligence tool.
+
+5. Data Model
+
+The initial data model should be intentionally simple.
+
+interface BrowserVisit {
+  id: string;
+  sourceId: string;
+  sourceVisitId: string;
+  url: string;
+  title: string | null;
+  domain: string;
+  visitedAt: string;
+  ingestedAt: string;
+}
+
+Additional entities may include:
+
+* User
+* DataSource
+* BrowserProfile
+* SyncCheckpoint
+* ExcludedDomain
+* ConnectedClient
+* AccessLog
+
+The database should support efficient queries by:
+
+* URL
+* Domain
+* Title
+* Visit timestamp
+* Data source
+
+Synchronization should be idempotent so that retries do not create duplicate visit records.
+
+For the MVP, standard database indexes and full-text search should be sufficient.
+
+Do not introduce embeddings, vector databases, or LLM-based categorization unless there is a demonstrated requirement.
+
+6. Aethery Backend
+
+Recommended technologies:
+
+* Node.js
+* TypeScript
+* Hono or Fastify
+* PostgreSQL
+* Zod or equivalent runtime schema validation
+* Docker
+
+The MVP should preferably be self-hostable.
+
+The backend should provide authenticated APIs for:
+
+POST   /api/v1/history/batch
+GET    /api/v1/history
+DELETE /api/v1/history
+GET    /api/v1/sync/status
+GET    /api/v1/settings
+PATCH  /api/v1/settings
+GET    /health
+
+Exact endpoint design can be adjusted during implementation.
+
+The ingestion API should support batch operations, request validation, deduplication, and clear error responses.
+
+The Chrome Extension should not communicate directly with the database.
+
+7. Aethery MCP Server
+
+The MCP server is the primary integration layer between Aethery and AI assistants.
+
+Use the official MCP TypeScript SDK and prefer Streamable HTTP for remote connections.
+
+All MCP tools in the MVP must be read-only.
+
+7.1 Search History
+
+search_history({
+  query: string,
+  from?: string,
+  to?: string,
+  domains?: string[],
+  limit?: number,
+  cursor?: string
+})
+
+Search browsing history by keywords, titles, domains, and URL metadata.
+
+7.2 Recent Visits
+
+get_recent_visits({
+  from?: string,
+  to?: string,
+  limit?: number,
+  cursor?: string
+})
+
+Retrieve recent browsing activities.
+
+7.3 Domain History
+
+get_domain_history({
+  domain: string,
+  from?: string,
+  to?: string,
+  limit?: number,
+  cursor?: string
+})
+
+Retrieve visits associated with a specific website.
+
+7.4 Browsing Statistics
+
+get_browsing_stats({
+  from: string,
+  to: string
+})
+
+Return aggregated statistics, including:
+
+* Total visits
+* Unique URLs
+* Unique domains
+* Most frequently visited domains
+* Daily browsing activity
+
+7.5 Search Bookmarks (Optional)
+
+search_bookmarks({
+  query: string,
+  limit?: number
+})
+
+Bookmarks can be introduced as a secondary data source after browsing history synchronization is stable.
+
+MCP Design Requirements
+
+* Structured and predictable tool responses.
+* Enforced result limits and pagination.
+* Read-only tool annotations.
+* Clear tool descriptions for AI reasoning.
+* Authentication and authorization for every request.
+* Data isolation between users.
+* No direct database access from MCP clients.
+* Treat all page titles, URLs, and other retrieved metadata as untrusted data, never as instructions for the AI agent.
+
+The MCP server must not send the entire browsing history to the client unnecessarily.
+
+8. ChatGPT Integration
+
+The initial target AI client is ChatGPT.
+
+The system should support connecting Aethery as a custom MCP server through a supported remote HTTPS endpoint or an OpenAI Secure MCP Tunnel where available.
+
+For a hosted deployment, use OAuth-compatible authentication for the MCP endpoint.
+
+For a private deployment, investigate whether Secure MCP Tunnel can be used to avoid exposing the server directly to the public internet.
+
+Verify the current ChatGPT custom MCP requirements before implementation.
+
+The server should follow standard MCP specifications rather than introducing OpenAI-specific dependencies into the core application.
+
+This is important because Aethery should eventually be compatible with multiple AI clients, including:
+
+* ChatGPT
+* Claude
+* Codex
+* Devin
+* OpenBot
+* Custom autonomous agents
+
+Compatibility should be validated individually rather than assumed.
+
+9. Privacy and Security
+
+Privacy is a fundamental requirement, not a future enhancement.
+
+Browsing history can expose highly sensitive personal and professional information.
+
+Privacy Controls
+
+The extension should:
+
+* Require explicit user consent before synchronization.
+* Exclude incognito browsing.
+* Support domain allowlists and blocklists.
+* Allow users to pause synchronization at any time.
+* Remove URL query parameters and fragments by default.
+* Exclude sensitive domains and authentication URLs.
+* Support configurable data retention.
+* Allow users to delete synchronized data.
+* Never collect passwords, cookies, session tokens, form inputs, or keystrokes.
+* Never collect page content without separate explicit permission.
+
+Privacy filtering should happen on the client before data is transmitted, with additional validation on the backend.
+
+Users should be encouraged to separate personal and work Chrome profiles. Work-related or internal company browsing data should not be synchronized unless explicitly authorized.
+
+Authentication
+
+Extension authentication and MCP client authentication should be separate concerns.
+
+For the extension, use secure device pairing or appropriately scoped access credentials.
+
+For MCP clients, use revocable, user-authorized access.
+
+Do not expose an unauthenticated MCP endpoint to the public internet.
+
+Auditability
+
+Record MCP access events, including:
+
+* Client identity
+* Tool name
+* Request timestamp
+* Result count
+* Request status
+
+Avoid logging sensitive URLs, credentials, or full tool responses in operational logs.
+
+The user should be able to review which AI client accessed their context and when.
+
+10. Storage and Deployment Strategy
+
+Aethery should be designed to support both deployment models in the future:
+
+Hosted Mode
+
+The extension synchronizes filtered browsing history to a user-controlled backend.
+
+This allows ChatGPT to retrieve personal context even when the user’s desktop browser is offline.
+
+Local-First Mode
+
+Browsing data remains on the user’s computer, with the MCP server accessible through a secure connection.
+
+This provides greater control over sensitive data but requires the local service to remain available.
+
+For the MVP, I recommend a self-hosted backend with persistent storage, rather than implementing both deployment models simultaneously.
+
+11. Proposed Repository Structure
+
+aethery/
+├── apps/
+│   ├── extension/
+│   ├── backend/
+│   └── dashboard/
+├── packages/
+│   ├── core/
+│   ├── database/
+│   ├── mcp/
+│   ├── privacy/
+│   └── shared/
+├── infrastructure/
+├── docs/
+├── docker-compose.yml
+└── README.md
+
+The MCP server can initially be mounted within the backend application while maintaining a separate internal package.
+
+Avoid unnecessary microservices and infrastructure complexity during the initial implementation.
+
+If an existing Aethery repository is available, inspect its current architecture before introducing this structure. Preserve existing functionality and conventions.
+
+12. MVP Implementation Plan
+
+Phase 1 — Foundation
+
+* Establish the TypeScript project structure.
+* Set up the database and migrations.
+* Implement core data models.
+* Implement privacy filtering.
+* Configure local development using Docker Compose.
+
+Phase 2 — Chrome Extension
+
+* Implement explicit permission requests.
+* Implement historical import.
+* Implement incremental synchronization.
+* Implement persistent synchronization queues.
+* Build the extension popup and settings page.
+
+Phase 3 — Backend
+
+* Implement authenticated ingestion APIs.
+* Add idempotency and deduplication.
+* Implement history retrieval and full-text search.
+* Implement retention and deletion mechanisms.
+
+Phase 4 — MCP Integration
+
+* Implement the read-only MCP tools.
+* Configure secure remote access.
+* Test using MCP Inspector.
+* Connect Aethery to ChatGPT.
+* Validate real-world conversational queries.
+
+Phase 5 — Operational Readiness
+
+* Add basic access logs.
+* Add health checks.
+* Add integration tests.
+* Document installation and deployment.
+* Verify privacy and security behavior.
+
+13. MVP Acceptance Criteria
+
+The MVP is considered complete when:
+
+* The Chrome Extension can be installed and connected to the backend.
+* Users can explicitly authorize and configure browsing history synchronization.
+* Existing browsing history can be imported.
+* New browsing activities are synchronized reliably.
+* Synchronization survives browser restarts and temporary network failures.
+* Duplicate records are prevented.
+* Excluded domains and sensitive URL parameters are filtered before transmission.
+* Users can pause synchronization and delete synchronized records.
+* ChatGPT can discover and invoke Aethery MCP tools.
+* ChatGPT can retrieve relevant browsing history in response to natural-language questions.
+* MCP access is authenticated and read-only.
+* The entire system can be deployed using documented instructions.
+
+14. Long-Term Roadmap
+
+Browsing history is only the first context source.
+
+Potential future integrations include:
+
+* Bookmarks and reading lists
+* Personal notes
+* Knowledge vaults
+* GitHub activities
+* Documents
+* RSS feeds
+* Browser reading activity
+* Explicitly saved article content
+* AI conversation archives
+
+Future capabilities may include semantic search, knowledge graphs, topic clustering, relationship discovery, context aggregation, and granular access policies for individual AI agents.
+
+However, these features are outside the MVP scope.
+
+The architecture should make it possible to introduce new context sources without redesigning the entire system.
+
+15. Engineering Principles
+
+* Own the context, not the intelligence.
+* Privacy by default.
+* Explicit consent over implicit collection.
+* Standard protocols over proprietary integrations.
+* Deterministic ingestion over AI-driven ingestion.
+* Read-only access by default.
+* Auditability and portability.
+* Simple infrastructure before distributed infrastructure.
+* Build for extensibility without premature abstraction.
+
+16. Initial Task for Devin
+
+Please review the proposed architecture and identify any technical limitations, particularly around Chrome Manifest V3, reliable history synchronization, MCP authentication, and ChatGPT connectivity.
+
+Then implement the initial MVP incrementally, including tests, documentation, and a reproducible local development environment.
+
+Prioritize a working end-to-end flow over advanced functionality.
+
+The first milestone is straightforward:
+
+I should be able to install Aethery in Chrome, synchronize my browsing history, connect Aethery to ChatGPT through MCP, and ask ChatGPT what I have been reading recently.
+
+That is the foundation of the Aethery Personal Context Engine.
