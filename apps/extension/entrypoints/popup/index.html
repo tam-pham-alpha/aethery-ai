@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aethery</title>
+    <style>
+      body {
+        width: 350px;
+        margin: 20px;
+        color: #172c32;
+        font: 14px/1.5 system-ui;
+      }
+      h1 {
+        margin: 0;
+        color: #126557;
+      }
+      label,
+      input,
+      select {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      input,
+      select,
+      button {
+        padding: 9px;
+        margin: 4px 0 10px;
+        border-radius: 7px;
+        border: 1px solid #a4bfb9;
+      }
+      button {
+        background: #126557;
+        color: white;
+        cursor: pointer;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #eef7f4;
+        padding: 10px;
+        max-height: 200px;
+        overflow: auto;
+      }
+      #error {
+        color: #96281c;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Aethery</h1>
+    <p id="error" role="alert"></p>
+    <section id="setup" hidden>
+      <label
+        >Server URL<input id="server" placeholder="http://localhost:3000"
+      /></label>
+      <label
+        >Device token<input id="token" type="password" autocomplete="off"
+      /></label>
+      <label
+        >Import period<select id="days">
+          <option>7</option>
+          <option selected>30</option>
+          <option>90</option>
+          <option value="0">All available</option>
+        </select></label
+      >
+      <label>Exclude domains, comma separated<input id="exclude" /></label>
+      <label>Only these domains (blank allows all)<input id="allow" /></label>
+      <button id="preview">Preview locally</button>
+      <section id="review" hidden>
+        <pre id="sample"></pre>
+        <p>
+          Allow continuous sync of filtered URLs, titles and visit times to this
+          server and access by its authorized AI client. Filters may miss
+          private information. Removing history can delete every visit for the
+          same cleaned URL.
+        </p>
+        <button id="connect">I agree · Start sync</button>
+      </section>
+    </section>
+    <section id="active" hidden>
+      <pre id="info"></pre>
+      <button id="pause">Pause</button> <button id="resume">Resume</button>
+      <button id="sync">Sync now</button>
+      <p>
+        Resume includes the paused period. Disconnect to change server or
+        filters. This clears local jobs, including pending deletions, and leaves
+        server data intact.
+      </p>
+      <button id="disconnect">Disconnect</button>
+    </section>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
