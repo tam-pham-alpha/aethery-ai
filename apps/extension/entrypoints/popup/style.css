@@ -1,0 +1,163 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  width: 360px;
+  margin: 0;
+  padding: 14px 18px 18px;
+  background: #fffcf5;
+  color: #302641;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+header,
+strong,
+#settings {
+  display: flex;
+  align-items: center;
+}
+header {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+strong {
+  font:
+    bold 23px Georgia,
+    serif;
+  letter-spacing: -1px;
+  gap: 5px;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: 13px;
+  padding: 11px;
+  width: 100%;
+}
+button,
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+button {
+  background: transparent;
+}
+button:hover {
+  background: #efe9ff;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+:focus-visible {
+  outline: 3px solid #db642d;
+  outline-offset: 2px;
+}
+#settings {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #ddd5e5;
+}
+.scene {
+  display: block;
+  width: 100%;
+  border-radius: 23px;
+}
+#home {
+  text-align: center;
+}
+h1 {
+  font:
+    bold 27px/1.1 Georgia,
+    serif;
+  letter-spacing: -1px;
+  margin: 18px 0 8px;
+}
+p {
+  margin: 6px 0 14px;
+  color: #61576e;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.primary {
+  background: #6544c6;
+  color: white;
+  box-shadow: 0 3px #392671;
+  margin: 4px 0 6px;
+  font-size: 15px;
+}
+.primary:hover {
+  background: #5434b7;
+}
+.primary:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+small {
+  display: block;
+  margin: 9px 0 0;
+  color: #605575;
+  overflow-wrap: anywhere;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin: 10px 0;
+}
+input,
+select,
+pre {
+  border: 1px solid #ded6e8;
+  background: white;
+  margin-top: 4px;
+  font-weight: 400;
+}
+details {
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f0ebff;
+}
+pre {
+  max-height: 152px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  font: 13px/1.45 system-ui;
+  border-radius: 12px;
+}
+#error,
+#disconnect {
+  color: #a32b31;
+}
+#error:empty {
+  display: none;
+}
+#disconnect {
+  background: #ffe5df;
+}
+#active {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#toggle {
+  width: 40%;
+}
+body[data-state="paused"] .scene {
+  filter: hue-rotate(28deg) saturate(0.68);
+}
+body[data-state="paused"] .star {
+  transform: translateY(6px);
+}

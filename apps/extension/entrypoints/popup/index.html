@@ -3,93 +3,191 @@
   <head>
     <meta charset="utf-8" />
     <title>Aethery</title>
-    <style>
-      body {
-        width: 350px;
-        margin: 20px;
-        color: #172c32;
-        font: 14px/1.5 system-ui;
-      }
-      h1 {
-        margin: 0;
-        color: #126557;
-      }
-      label,
-      input,
-      select {
-        display: block;
-        width: 100%;
-        box-sizing: border-box;
-      }
-      input,
-      select,
-      button {
-        padding: 9px;
-        margin: 4px 0 10px;
-        border-radius: 7px;
-        border: 1px solid #a4bfb9;
-      }
-      button {
-        background: #126557;
-        color: white;
-        cursor: pointer;
-      }
-      pre {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-        background: #eef7f4;
-        padding: 10px;
-        max-height: 200px;
-        overflow: auto;
-      }
-      #error {
-        color: #96281c;
-      }
-    </style>
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <h1>Aethery</h1>
-    <p id="error" role="alert"></p>
-    <section id="setup" hidden>
+    <header>
+      <strong
+        ><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
+          <path
+            fill="#6745cc"
+            d="M14 0Q15 12 28 14Q15 16 14 28Q12 16 0 14Q12 12 14 0"
+          /></svg
+        >Aethery</strong
+      >
+      <button id="settings" aria-label="Settings" title="Settings">
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+        >
+          <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
+          <circle cx="9.5" cy="7" r="2.6" />
+          <circle cx="14.5" cy="17" r="2.6" />
+        </svg>
+      </button>
+    </header>
+    <main id="home" hidden>
+      <svg class="scene" viewBox="0 0 324 184" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#b7adff" />
+            <stop offset="1" stop-color="#ffded8" />
+          </linearGradient>
+          <path id="spark" d="M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11" />
+        </defs>
+        <rect width="324" height="184" fill="url(#sky)" />
+        <circle cx="255" cy="36" r="20" fill="#ffedb1" />
+        <path
+          d="M-5 64Q18 34 36 56Q50 19 80 54Q105 52 111 72H-5M219 81Q221 61 241 66Q255 41 275 60Q300 24 334 56V81"
+          fill="#fff6ee"
+          opacity=".86"
+        />
+        <g fill="#fffef7">
+          <use href="#spark" x="94" y="30" />
+          <use href="#spark" x="280" y="94" />
+          <use href="#spark" x="24" y="26" />
+          <circle cx="213" cy="23" r="2" />
+          <circle cx="58" cy="88" r="3" />
+          <circle cx="305" cy="40" r="2" />
+        </g>
+        <path
+          d="M0 116Q35 78 89 119T214 129Q279 91 324 110V190H0"
+          fill="#9886e2"
+        />
+        <path
+          d="M0 157Q8 120 44 133Q51 101 89 114Q121 78 160 127Q207 91 236 119Q275 115 276 139Q306 113 330 139V190H0"
+          fill="#fff8ee"
+        />
+        <g
+          stroke="#322544"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <g class="star" transform="rotate(-9 162 89)">
+            <path
+              d="M151 28Q164 7 176 31L190 57L221 62Q244 66 226 85L204 104L207 134Q209 154 190 146L160 132L133 146Q111 153 115 131L119 103L98 81Q81 64 106 60L136 56Z"
+              fill="#ffce51"
+            />
+            <path
+              d="M117 74C119 16 207 15 210 80"
+              fill="none"
+              stroke-width="9"
+            />
+            <path
+              d="M117 74C119 16 207 15 210 80"
+              fill="none"
+              stroke="#ff8777"
+              stroke-width="4"
+            />
+            <rect x="107" y="70" width="20" height="33" rx="9" fill="#ff7f71" />
+            <rect x="199" y="70" width="20" height="33" rx="9" fill="#ff7f71" />
+            <path
+              d="M141 80q5-8 10 0m23 0q5-8 10 0m-28 8q7 11 14 0"
+              fill="none"
+            />
+            <path d="M137 89h7m37 0h7" stroke="#fb8866" stroke-width="7" />
+          </g>
+          <path d="M66 114l-8-27 26-6 8 27-14-3Z" fill="#ff9983" />
+          <path d="M66 94l12-3" stroke="white" />
+          <path d="M246 90l6-24 21 6-6 24-9-9Z" fill="#9ce6ca" />
+          <path
+            d="M115 147Q142 139 163 152Q187 137 211 147L227 110Q189 99 163 117Q138 101 100 110Z"
+            fill="#8562ec"
+          />
+          <path d="M163 117v33" fill="none" />
+          <use href="#spark" x="191" y="126" stroke="none" fill="#fff7de" />
+          <path
+            d="M114 117q-14-5-17 6t17 10q12-6 0-16m99 0q14-5 17 6t-17 10q-12-6 0-16"
+            fill="#ffce51"
+          />
+        </g>
+        <path
+          d="M-5 180Q25 136 60 160Q86 128 118 157Q149 141 177 165Q202 136 240 153Q280 127 302 159Q321 147 338 151V191H-5"
+          fill="#ffe2d3"
+        />
+        <g fill="#6745cc">
+          <use href="#spark" x="73" y="145" />
+          <use href="#spark" x="255" y="128" />
+        </g>
+      </svg>
+      <h1 id="headline">Find that page again.</h1>
+      <p id="intro">
+        Take a peek at your recent links.<br />Nothing leaves your browser yet.
+      </p>
+      <button class="primary" id="preview">Preview my links　→</button>
+      <div id="active" hidden>
+        <button class="primary" id="sync">Sync now</button
+        ><button id="toggle">Pause</button>
+      </div>
+      <small id="destination">Aethery · Local preview</small>
+    </main>
+    <section id="prefs" hidden>
+      <h1>Settings</h1>
       <label
-        >Server URL<input id="server" placeholder="http://localhost:3000"
-      /></label>
-      <label
-        >Device token<input id="token" type="password" autocomplete="off"
-      /></label>
-      <label
-        >Import period<select id="days">
-          <option>7</option>
-          <option selected>30</option>
-          <option>90</option>
-          <option value="0">All available</option>
+        >Server<select id="mode">
+          <option value="default">Aethery</option>
+          <option value="custom">Custom server</option>
         </select></label
       >
-      <label>Exclude domains, comma separated<input id="exclude" /></label>
-      <label>Only these domains (blank allows all)<input id="allow" /></label>
-      <button id="preview">Preview locally</button>
-      <section id="review" hidden>
-        <pre id="sample"></pre>
+      <label id="custom" hidden
+        >Server URL<input
+          id="server"
+          type="url"
+          placeholder="https://your-server.example"
+      /></label>
+      <p id="endpoint"></p>
+      <label id="credential"
+        >Device token<input
+          id="token"
+          type="password"
+          autocomplete="off"
+          placeholder="From your server"
+      /></label>
+      <details id="filters">
+        <summary>Import &amp; privacy</summary>
+        <label
+          >Import period<select id="days">
+            <option value="7">7 days</option>
+            <option value="30" selected>30 days</option>
+            <option value="90">90 days</option>
+            <option value="0">All available</option>
+          </select></label
+        >
+        <label
+          >Exclude domains<input
+            id="exclude"
+            placeholder="private.example, work.example"
+        /></label>
+        <label
+          >Only include<input id="allow" placeholder="All domains by default"
+        /></label>
+      </details>
+      <button class="primary" id="done">Done</button>
+      <div id="paired" hidden>
+        <p id="details"></p>
         <p>
-          Allow continuous sync of filtered URLs, titles and visit times to this
-          server and access by its authorized AI client. Filters may miss
-          private information. Removing history can delete every visit for the
-          same cleaned URL.
+          Disconnect to change settings. This discards pending jobs, including
+          deletions. Server data stays intact.
         </p>
-        <button id="connect">I agree · Start sync</button>
-      </section>
+        <button id="disconnect">Disconnect</button>
+      </div>
     </section>
-    <section id="active" hidden>
-      <pre id="info"></pre>
-      <button id="pause">Pause</button> <button id="resume">Resume</button>
-      <button id="sync">Sync now</button>
-      <p>
-        Resume includes the paused period. Disconnect to change server or
-        filters. This clears local jobs, including pending deletions, and leaves
-        server data intact.
-      </p>
-      <button id="disconnect">Disconnect</button>
+    <section id="review" hidden>
+      <h1>Your link preview</h1>
+      <p id="summary"></p>
+      <pre id="sample"></pre>
+      <p id="notice"></p>
+      <button id="connect" class="primary">I agree · Start sync</button
+      ><button id="configure" class="primary">Open settings</button
+      ><button id="back">Back</button>
     </section>
+    <p id="error" role="alert"></p>
     <script type="module" src="./popup.js"></script>
   </body>
 </html>

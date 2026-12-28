@@ -171,3 +171,15 @@ export async function sync(manual = false) {
   }
   await save(c);
 }
+
+// Never reuse a pending credential for a different destination.
+export type Draft = Rules & { server: string; custom: boolean; token: string };
+export async function draft(): Promise<Draft | undefined> {
+  return (await database()).get("state", "draft");
+}
+export async function setDraft(value: Draft) {
+  await (await database()).put("state", value, "draft");
+}
+export async function clearDraft() {
+  await (await database()).delete("state", "draft");
+}

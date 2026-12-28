@@ -35,3 +35,9 @@ Tools are search_history, get_recent_visits, get_domain_history and get_browsing
 4. Remove one URL, then clear synthetic records. Retry the original import and verify deletion cutoffs.
 5. Disable AI access and verify denial. Change server only after disconnecting and verify pending jobs never follow.
 6. Test any target provider separately with synthetic data before trusting a live profile. Review HTTPS routing, token rotation, backups, audit retention and provider authorization first.
+
+## Default destination and popup
+
+The home screen starts with a local preview. The sliders button opens Settings. Aethery is preselected. To configure a distribution, set AETHERY_SERVER_URL to the verified HTTPS origin of the Aethery API when running npm run build. Never embed a device token in a build. Without that origin the default stays preview-only. Settings → Custom server remains available for self-hosting. Changing the server clears the pending token. Done stores pending settings and the device token locally in IndexedDB. Active connections keep their original destination across upgrades.
+
+Preview requests the history permission only. Starting sync requires a device token, an explicit click after reviewing the destination, and a host permission. The current backend is single-user. Do not distribute one shared server credential or database to unrelated users.
