@@ -6,7 +6,7 @@
     "check": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "start": "tsx apps/backend/server.ts",
-    "build": "npm run check && wxt build apps/extension",
+    "build": "npm run check && node apps/extension/build.mjs",
     "setup": "node infrastructure/setup.mjs"
   },
   "dependencies": {
@@ -21,9 +21,9 @@
     "@types/chrome": "^0.3.10",
     "@types/node": "^22.20.8",
     "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2",
     "fake-indexeddb": "^6.2.9",
     "prettier": "^3.10.3",
-    "typescript": "^5.9.3",
-    "wxt": "^0.20.27"
+    "typescript": "^5.9.3"
   }
 }

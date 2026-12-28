@@ -19,7 +19,7 @@ docker compose up --build --wait
 
 - Setup creates a private, ignored `.env` once. Keep it out of chat and source control. Keep the original database password for an existing volume.
 - Open [the dashboard](http://127.0.0.1:3000) on the Docker host. Unlock with ADMIN_TOKEN. Manage retention, access, searches, deletions and the latest 50 tool calls. Lock when done.
-- In a **disposable Chrome 115+ profile**, load `apps/extension/.output/chrome-mv3` as an unpacked extension in developer mode. Visit a few example.org pages. Open Aethery, enter `http://127.0.0.1:3000` and DEVICE_TOKEN. Set the allowlist to `example.org`, preview, inspect the destination and explicitly opt in. Click Sync now or wait for the next alarm.
+- In a **disposable Chrome 115+ profile**, load `apps/extension/dist` as an unpacked extension in developer mode. Visit a few example.org pages. Open Aethery, enter `http://127.0.0.1:3000` and DEVICE_TOKEN. Set the allowlist to `example.org`, preview, inspect the destination and explicitly opt in. Click Sync now or wait for the next alarm.
 - For an MCP client supporting Streamable HTTP and custom headers, use `http://127.0.0.1:3000/mcp` and an Authorization header with `Bearer <AI_TOKEN>`. The AI token is separate from the device and admin credentials. Try asking which example.org links you visited this week.
 - Stop with `docker compose down`. Data remains in the named PostgreSQL volume.
 
