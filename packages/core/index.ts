@@ -18,7 +18,7 @@ export class Store {
   async ingest(raw: unknown) {
     const items = batch.parse(raw).visits.flatMap((v) => {
       const safe = clean(v.url, v.title);
-      return safe && Date.parse(v.visitedAt) <= Date.now() + 60000
+      return safe && Date.parse(v.visitedAt) <= Date.now()
         ? [{ ...v, ...safe }]
         : [];
     });

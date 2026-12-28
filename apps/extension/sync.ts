@@ -13,13 +13,19 @@ export type Config = Rules & {
   error?: string;
 };
 type Job = { visits: Visit[] } | { urls: string[] } | { all: true };
-const database = () =>
+const connect = () =>
   openDB("aethery", 1, {
     upgrade(db) {
       db.createObjectStore("state");
       db.createObjectStore("jobs", { autoIncrement: true });
     },
   });
+let connection: ReturnType<typeof connect> | undefined;
+const database = () =>
+  (connection ??= connect().catch((error) => {
+    connection = undefined;
+    throw error;
+  }));
 export async function state(): Promise<Config | undefined> {
   return (await database()).get("state", "config");
 }
@@ -124,12 +130,16 @@ export async function scan(c: Config) {
           id: v.visitId,
           visitedAt: new Date(v.visitTime).toISOString(),
         });
-        if (visits.length === 100) await queue({ visits: visits.splice(0) });
       }
     }
-    if (visits.length) await queue({ visits });
+    // Commit jobs and the watermark together so worker termination cannot split them.
+    const tx = (await database()).transaction(["state", "jobs"], "readwrite");
+    for (let i = 0; i < visits.length; i += 100)
+      await tx.objectStore("jobs").add({ visits: visits.slice(i, i + 100) });
+    await tx.objectStore("state").put({ ...c, start: end }, "config");
+    await tx.done;
     c.start = end;
-    await save(c);
+    if (visits.length >= 1000) break;
   }
 }
 export async function sync(manual = false) {

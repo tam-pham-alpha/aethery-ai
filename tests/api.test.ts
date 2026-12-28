@@ -1,3 +1,10 @@
+import "fake-indexeddb/auto";
+import {
+  save,
+  sync,
+  status as syncStatus,
+  disconnect,
+} from "../apps/extension/sync.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Pool } from "pg";
@@ -35,6 +42,11 @@ test(
         },
         body: JSON.stringify(body),
       });
+    for (const path of ["/", "/style.css", "/dashboard.js", "/health"]) {
+      const res = await fetch(addr + path);
+      assert.equal(res.status, 200);
+      assert.ok((await res.text()).length);
+    }
     const sample = {
       id: "v1",
       url: "https://news.example.org/a?private=yes",
@@ -95,6 +107,58 @@ test(
         { inserted: 0 },
       );
     }
+    // Generate a new fixture after the clear cutoff, using the actual extension sync code.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const visitTime = Date.now() - 5;
+    Object.assign(globalThis, {
+      chrome: {
+        permissions: { contains: async () => true },
+        history: {
+          search: async () => [
+            {
+              url: "https://notes.example.org/topic?secret=hidden",
+              title: "Synthetic note",
+            },
+          ],
+          getVisits: async () => [
+            { isLocal: true, visitId: "fresh", visitTime },
+          ],
+        },
+      },
+    });
+    await save({
+      server: addr,
+      token: keys.device,
+      start: visitTime - 1,
+      paused: false,
+      failures: 0,
+      retry: 0,
+      days: 7,
+      allow: ["example.org"],
+      exclude: [],
+    });
+    await sync(true);
+    assert.equal((await syncStatus())?.pending, 0);
+    const result = await client.callTool({
+      name: "search_history",
+      arguments: { query: "synthetic" },
+    });
+    const matches = JSON.parse((result.content as any)[0].text);
+    assert.equal(matches.visits.length, 1);
+    assert.equal(matches.visits[0].url, "https://notes.example.org/topic");
+    await disconnect();
+    assert.equal(
+      (await call("history/search", keys.admin, { limit: 51 })).status,
+      400,
+    );
+    assert.equal(
+      (
+        await call("device/batch", keys.device, {
+          visits: Array(101).fill(sample),
+        })
+      ).status,
+      400,
+    );
     await call(
       "settings",
       keys.admin,
@@ -102,5 +166,22 @@ test(
       "PATCH",
     );
     assert.equal((await call("device/batch", keys.device, batch)).status, 403);
+    assert.equal(
+      (
+        await fetch(addr + "/mcp", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + keys.ai,
+            "content-type": "application/json",
+          },
+          body: "{}",
+        })
+      ).status,
+      403,
+    );
+    assert.equal(
+      (await call("history", keys.admin, { all: true }, "DELETE")).status,
+      200,
+    );
   },
 );

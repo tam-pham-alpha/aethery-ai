@@ -35,7 +35,7 @@ export function clean(
       url: u.href,
       domain,
       title:
-        title && !sensitive.test(title) && !/[?#=]/.test(title)
+        title && !sensitive.test(title) && !/[?#=\x00-\x1f]/.test(title)
           ? title.slice(0, 256)
           : null,
     };
