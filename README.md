@@ -47,3 +47,9 @@ For native development set DATABASE_URL, ADMIN_TOKEN, AI_TOKEN and DEVICE_TOKEN 
 Run `bash infrastructure/release.sh` to package the committed backend, dashboard,
 MCP and PostgreSQL for offline use. See [release instructions](docs/release.md).
 Chrome installs the extension separately.
+
+### Live development sandbox
+
+Run `bash infrastructure/sandbox.sh up` and, in another terminal,
+`bash infrastructure/sandbox.sh watch`. Edit files on the host.
+See [sandbox instructions](docs/sandbox.md) for parallel worktrees and tests.
