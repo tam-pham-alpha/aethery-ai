@@ -41,3 +41,9 @@ For native development set DATABASE_URL, ADMIN_TOKEN, AI_TOKEN and DEVICE_TOKEN 
 - [Implementation, privacy boundaries and manual checks](docs/operations.md)
 - [Design notes](docs/design.md)
 - [Original proposal](docs/original-brief.txt)
+
+### Transfer to another Docker host
+
+Run `bash infrastructure/release.sh` to package the committed backend, dashboard,
+MCP and PostgreSQL for offline use. See [release instructions](docs/release.md).
+Chrome installs the extension separately.
