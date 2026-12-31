@@ -2,7 +2,8 @@ import { build } from "esbuild";
 import { copyFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
-const hosted = process.env.AETHERY_SERVER_URL?.trim() || "";
+const hosted =
+  process.env.AETHERY_SERVER_URL?.trim() ?? "https://aethery.megapunk.io";
 if (
   hosted &&
   (!hosted.startsWith("https://") ||
